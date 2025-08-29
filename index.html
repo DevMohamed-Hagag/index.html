@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold & Retail - Premium Gold Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary-gold: #FFD700;
+            --secondary-gold: #D4AF37;
+            --dark-bg: #0A0A0A;
+            --light-bg: #1A1A1A;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.6); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .animate-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .animate-spin {
+            animation: spin 20s linear infinite;
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 1s ease-out;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, var(--primary-gold), var(--secondary-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gold-border {
+            border: 2px solid transparent;
+            background: linear-gradient(var(--dark-bg), var(--dark-bg)) padding-box,
+                        linear-gradient(135deg, var(--primary-gold), var(--secondary-gold)) border-box;
+        }
+        
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: var(--primary-gold);
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+        
+        .admin-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--primary-gold);
+        }
+        
+        .edit-mode .editable {
+            outline: 2px dashed var(--primary-gold);
+            padding: 5px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Admin Panel -->
+    <div class="admin-panel">
+        <button onclick="toggleEditMode()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded">
+            <i class="fas fa-edit"></i> Admin Mode
+        </button>
+        <div id="editPanel" class="hidden mt-2 p-3 bg-black rounded">
+            <input type="password" id="adminPassword" placeholder="Password" class="p-2 rounded mb-2 w-full">
+            <button onclick="saveEdits()" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded w-full">
+                Save Changes
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="relative z-10 bg-black/80 backdrop-blur-md border-b border-yellow-600">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center animate-glow">
+                        <i class="fas fa-coins text-2xl text-white"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold orbitron gold-gradient editable" data-id="siteTitle">Gold & Retail</h1>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="hover:text-yellow-400 transition-colors">Home</a>
+                    <a href="#pricing" class="hover:text-yellow-400 transition-colors">Pricing</a>
+                    <a href="#features" class="hover:text-yellow-400 transition-colors">Features</a>
+                    <a href="#contact" class="hover:text-yellow-400 transition-colors">Contact</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="w-8 h-8 bg-yellow-600 rounded-full animate-pulse"></div>
+                    <span class="text-yellow-400">Online</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative z-10 min-h-screen flex items-center justify-center">
+        <div class="container mx-auto px-6 text-center">
+            <div class="animate-float mb-8">
+                <div class="w-32 h-32 mx-auto gold-border rounded-full flex items-center justify-center">
+                    <i class="fas fa-gem text-6xl gold-gradient"></i>
+                </div>
+            </div>
+            
+            <h2 class="text-5xl md:text-7xl font-bold orbitron mb-6 animate-slide-in editable" data-id="heroTitle">
+                Premium <span class="gold-gradient">Gold</span> Trading
+            </h2>
+            
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto animate-fade-in editable" data-id="heroDesc">
+                Instant delivery • Best prices • 24/7 support • Secure transactions
+            </p>
+            
+            <div class="animate-glow inline-block mb-12">
+                <div class="bg-yellow-600/20 border-2 border-yellow-600 rounded-lg p-6">
+                    <div class="text-3xl orbitron gold-gradient mb-2">
+                        <span class="editable" data-id="priceAmount">$32</span> / Million
+                    </div>
+                    <div class="text-gray-300 editable" data-id="priceDesc">Best rate in the market</div>
+                </div>
+            </div>
+            
+            <div class="space-y-4 md:space-y-0 md:space-x-6">
+                <button onclick="scrollToSection('pricing')" class="bg-yellow-600 hover:bg-yellow-700 text-white px-8 py-4 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                    <i class="fas fa-shopping-cart mr-2"></i>
+                    <span class="editable" data-id="buyButton">Buy Now</span>
+                </button>
+                
+                <button onclick="scrollToSection('contact')" class="border-2 border-yellow-600 text-yellow-400 hover:bg-yellow-600 hover:text-white px-8 py-4 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                    <i class="fab fa-discord mr-2"></i>
+                    <span class="editable" data-id="contactButton">Contact Discord</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="relative z-10 py-20 bg-black/50">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold orbitron text-center mb-16 gold-gradient editable" data-id="featuresTitle">Why Choose Us?</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-gray-900/50 p-6 rounded-lg gold-border transform hover:scale-105 transition-all duration-300">
+                    <div class="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mb-4 mx-auto animate-glow">
+                        <i class="fas fa-bolt text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3 text-center gold-gradient editable" data-id="feature1Title">Instant Delivery</h3>
+                    <p class="text-gray-300 text-center editable" data-id="feature1Desc">Gold delivered instantly after payment confirmation. No waiting times.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="bg-gray-900/50 p-6 rounded-lg gold-border transform hover:scale-105 transition-all duration-300">
+                    <div class="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mb-4 mx-auto animate-glow">
+                        <i class="fas fa-shield-alt text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3 text-center gold-gradient editable" data-id="feature2Title">100% Secure</h3>
+                    <p class="text-gray-300 text-center editable" data-id="feature2Desc">Safe transactions with buyer protection and secure payment methods.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="bg-gray-900/50 p-6 rounded-lg gold-border transform hover:scale-105 transition-all duration-300">
+                    <div class="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mb-4 mx-auto animate-glow">
+                        <i class="fas fa-headset text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3 text-center gold-gradient editable" data-id="feature3Title">24/7 Support</h3>
+                    <p class="text-gray-300 text-center editable" data-id="feature3Desc">Round-the-clock customer support via Discord for any inquiries.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="relative z-10 py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold orbitron text-center mb-16 gold-gradient editable" data-id="pricingTitle">Gold Packages</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Package 1 -->
+                <div class="bg-gray-900/50 p-8 rounded-lg gold-border transform hover:scale-105 transition-all duration-300">
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-glow">
+                            <i class="fas fa-coins text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold orbitron gold-gradient editable" data-id="package1Title">1M Gold</h3>
+                    </div>
+                    <div class="text-3xl font-bold text-center mb-4 gold-gradient editable" data-id="package1Price">$32</div>
+                    <ul class="text-gray-300 space-y-2 mb-6">
+                        <li class="editable" data-id="package1Feature1">• Instant delivery</li>
+                        <li class="editable" data-id="package1Feature2">• Secure transaction</li>
+                        <li class="editable" data-id="package1Feature3">• 24/7 support</li>
+                    </ul>
+                    <button onclick="orderPackage('1M Gold - $32')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-3 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                        <span class="editable" data-id="orderButton">Order Now</span>
+                    </button>
+                </div>
+                
+                <!-- Package 2 -->
+                <div class="bg-gray-900/50 p-8 rounded-lg gold-border transform hover:scale-105 transition-all duration-300">
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-glow">
+                            <i class="fas fa-gem text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold orbitron gold-gradient editable" data-id="package2Title">5M Gold</h3>
+                    </div>
+                    <div class="text-3xl font-bold text-center mb-4 gold-gradient editable" data-id="package2Price">$150</div>
+                    <ul class="text-gray-300 space-y-2 mb-6">
+                        <li class="editable" data-id="package2Feature1">• Instant delivery</li>
+                        <li class="editable" data-id="package2Feature2">• Secure transaction</li>
+                        <li class="editable" data-id="package2Feature3">• 24/7 support</li>
+                        <li class="editable" data-id="package2Feature4">• Bulk discount</li>
+                    </ul>
+                    <button onclick="orderPackage('5M Gold - $150')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-3 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                        <span class="editable" data-id="orderButton">Order Now</span>
+                    </button>
+                </div>
+                
+                <!-- Package 3 -->
+                <div class="bg-gray-900/50 p-8 rounded-lg gold-border transform hover:scale-105 transition-all duration-300">
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-glow">
+                            <i class="fas fa-crown text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold orbitron gold-gradient editable" data-id="package3Title">10M Gold</h3>
+                    </div>
+                    <div class="text-3xl font-bold text-center mb-4 gold-gradient editable" data-id="package3Price">$280</div>
+                    <ul class="text-gray-300 space-y-2 mb-6">
+                        <li class="editable" data-id="package3Feature1">• Instant delivery</li>
+                        <li class="editable" data-id="package3Feature2">• Secure transaction</li>
+                        <li class="editable" data-id="package3Feature3">• 24/7 support</li>
+                        <li class="editable" data-id="package3Feature4">• Premium bonus</li>
+                    </ul>
+                    <button onclick="orderPackage('10M Gold - $280')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-3 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                        <span class="editable" data-id="orderButton">Order Now</span>
+                    </button>
+                </div>
+                
+                <!-- Package 4 -->
+                <div class="bg-gray-900/50 p-8 rounded-lg gold-border transform hover:scale-105 transition-all duration-300">
+                    <div class="text-center mb-6">
+                        <div class="w-20 h-20 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-glow">
+                            <i class="fas fa-star text-3xl text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold orbitron gold-gradient editable" data-id="package4Title">Custom</h3>
+                    </div>
+                    <div class="text-3xl font-bold text-center mb-4 gold-gradient editable" data-id="package4Price">Contact</div>
+                    <ul class="text-gray-300 space-y-2 mb-6">
+                        <li class="editable" data-id="package4Feature1">• Bulk orders</li>
+                        <li class="editable" data-id="package4Feature2">• Custom rates</li>
+                        <li class="editable" data-id="package4Feature3">• VIP treatment</li>
+                        <li class="editable" data-id="package4Feature4">• Special deals</li>
+                    </ul>
+                    <button onclick="orderPackage('Custom Package')" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white py-3 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                        <span class="editable" data-id="contactButton">Contact Us</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="relative z-10 py-20 bg-black/50">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold orbitron text-center mb-16 gold-gradient editable" data-id="contactTitle">Get In Touch</h2>
+            
+            <div class="max-w-2xl mx-auto text-center">
+                <div class="mb-8">
+                    <div class="w-24 h-24 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-glow">
+                        <i class="fab fa-discord text-4xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-4 gold-gradient editable" data-id="discordTitle">Contact via Discord</h3>
+                    <p class="text-gray-300 mb-6 editable" data-id="discordDesc">Reach out to us on Discord for orders, support, or any questions. We're available 24/7!</p>
+                    <div class="bg-gray-800/50 p-4 rounded-lg gold-border">
+                        <code class="text-yellow-400 font-mono text-lg editable" data-id="discordContact">YourDiscordUsername#1234</code>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <button onclick="copyDiscord()" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                        <i class="fab fa-discord mr-2"></i>
+                        <span class="editable" data-id="copyButton">Copy Discord</span>
+                    </button>
+                    
+                    <button onclick="scrollToSection('pricing')" class="border-2 border-yellow-600 text-yellow-400 hover:bg-yellow-600 hover:text-white px-8 py-3 rounded-lg font-semibold transform hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-shopping-cart mr-2"></i>
+                        <span class="editable" data-id="viewPackages">View Packages</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-black/80 border-t border-yellow-600 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <div class="flex justify-center space-x-6 mb-6">
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition-colors">
+                    <i class="fab fa-discord text-2xl"></i>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition-colors">
+                    <i class="fab fa-twitter text-2xl"></i>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-yellow-400 transition-colors">
+                    <i class="fab fa-instagram text-2xl"></i>
+                </a>
+            </div>
+            
+            <p class="text-gray-400 editable" data-id="footerText">© 2024 Gold & Retail. All rights reserved. Premium gold trading services.</p>
+        </div>
+    </footer>
+
+    <!-- Order Modal -->
+    <div id="orderModal" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden">
+        <div class="bg-gray-900 p-8 rounded-lg gold-border max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold orbitron gold-gradient mb-4 text-center">Order Confirmation</h3>
+            <p class="text-gray-300 mb-6 text-center">Please contact us on Discord to complete your order:</p>
+            <div class="bg-gray-800/50 p-4 rounded-lg mb-6 text-center">
+                <code class="text-yellow-400 font-mono" id="modalDiscord">YourDiscordUsername#1234</code>
+            </div>
+            <div class="flex space-x-4">
+                <button onclick="copyModalDiscord()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-2 rounded">
+                    Copy Discord
+                </button>
+                <button onclick="closeModal()" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 5 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                
+                particle.style.animation = `float ${Math.random() * 6 + 4}s ease-in-out infinite`;
+                particle.style.animationDelay = `${Math.random() * 2}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Scroll to section
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+        
+        // Order package
+        function orderPackage(packageName) {
+            document.getElementById('modalDiscord').textContent = document.querySelector('[data-id="discordContact"]').textContent;
+            document.getElementById('orderModal').classList.remove('hidden');
+        }
+        
+        // Copy Discord
+        function copyDiscord() {
+            const discord = document.querySelector('[data-id="discordContact"]').textContent;
+            navigator.clipboard.writeText(discord).then(() => {
+                alert('Discord copied to clipboard!');
+            });
+        }
+        
+        function copyModalDiscord() {
+            const discord = document.getElementById('modalDiscord').textContent;
+            navigator.clipboard.writeText(discord).then(() => {
+                alert('Discord copied to clipboard!');
+            });
+        }
+        
+        function closeModal() {
+            document.getElementById('orderModal').classList.add('hidden');
+        }
+        
+        // Admin functionality
+        let editMode = false;
+        const ADMIN_PASSWORD = "admin123"; // Default password - change this
+        
+        function toggleEditMode() {
+            const editPanel = document.getElementById('editPanel');
+            if (editMode) {
+                document.body.classList.remove('edit-mode');
+                editPanel.classList.add('hidden');
+                editMode = false;
+            } else {
+                editPanel.classList.remove('hidden');
+            }
+        }
+        
+        function saveEdits() {
+            const password = document.getElementById('adminPassword').value;
+            if (password !== ADMIN_PASSWORD) {
+                alert('Incorrect password');
+                return;
+            }
+            
+            const editables = document.querySelectorAll('.editable');
+            const edits = {};
+            
+            editables.forEach(el => {
+                edits[el.dataset.id] = el.innerHTML;
+            });
+            
+            localStorage.setItem('goldShopEdits', JSON.stringify(edits));
+            alert('Changes saved successfully!');
+            toggleEditMode();
+        }
+        
+        function loadEdits() {
+            const savedEdits = localStorage.getItem('goldShopEdits');
+            if (savedEdits) {
+                const edits = JSON.parse(savedEdits);
+                Object.keys(edits).forEach(id => {
+                    const el = document.querySelector(`[data-id="${id}"]`);
+                    if (el) {
+                        el.innerHTML = edits[id];
+                    }
+                });
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            loadEdits();
+            
+            // Enable content editing
+            document.addEventListener('click', function(e) {
+                if (editMode && e.target.classList.contains('editable')) {
+                    e.target.contentEditable = true;
+                    e.target.focus();
+                }
+            });
+            
+            document.addEventListener('blur', function(e) {
+                if (e.target.classList.contains('editable')) {
+                    e.target.contentEditable = false;
+                }
+            }, true);
+        });
+        
+        // Add intersection observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+        
+        // Observe animated elements
+        document.querySelectorAll('.animate-float, .animate-glow, .animate-slide-in, .animate-fade-in').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
